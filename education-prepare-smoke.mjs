@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.dirname(fileURLToPath(import.meta.url)),id='ed000001-0000-4000-8000-000000000001';
+const dir=path.join(root,'repair-demo/directory-tests',id);if(fs.existsSync(dir)&&!process.argv.includes('--refresh'))throw Error('Test already exists');
+fs.mkdirSync(path.join(dir,'candidate'),{recursive:true});
+const source=path.join(root,'repair-demo/directory-tests/3940a543-bd93-4751-853c-c270176176d9/candidate');
+for(const file of ['acceptance.py','manifest.json','CAPABILITY.md','workflow.json'])fs.copyFileSync(path.join(source,file),path.join(dir,'candidate',file));
+for(const [file,original]of [['workflow.py','portable_workflow.py'],['validation.py','validation.py']])fs.copyFileSync(path.join(root,'repair-demo/runtime',original),path.join(dir,'candidate',file));
+fs.copyFileSync(path.join(root,'education-smoke-repair.py'),path.join(dir,'candidate/repair.py'));
+const input=path.join(root,'现场演示素材',fs.readdirSync(path.join(root,'现场演示素材')).find(file=>file.startsWith('02')&&file.endsWith('.3dm')));
+const manifest=JSON.parse(fs.readFileSync(path.join(dir,'candidate/manifest.json'),'utf8'));
+fs.writeFileSync(path.join(dir,'job.json'),JSON.stringify({input,mode:'directory',packageDirectory:'candidate'}));
+fs.writeFileSync(path.join(dir,'selection.json'),JSON.stringify({strategy:'create',applicable:true,capabilityId:manifest.id,version:manifest.version}));
+fs.writeFileSync(path.join(dir,'runner.py'),'ROOT_DIR='+JSON.stringify(path.join(root,'repair-demo').replaceAll('\\','/'))+'\nJOB_DIR='+JSON.stringify(dir.replaceAll('\\','/'))+'\n'+fs.readFileSync(path.join(root,'repair-demo/runtime/portable_job.py'),'utf8'));
+fs.writeFileSync(path.join(dir,'task.json'),JSON.stringify({id,dir,kind:'directory-repair',test:true,status:'running',inputName:path.basename(input),goal:'教学功能隔离测试：记录每块补面的实际形态变化。',events:[],seen:[],permissions:[],catalog:[],createdAt:new Date().toISOString()}));
+console.log(dir);

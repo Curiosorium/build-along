@@ -1,0 +1,45 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:8787';
+const demo=JSON.parse(fs.readFileSync(new URL('repair-demo/demo-run.json',import.meta.url),'utf8'));
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'opencode','repair-browser-'));
+const child=spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',['--headless=new','--disable-gpu','--hide-scrollbars','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});
+console.log('Browser test PID',child.pid);
+let ws;
+try{
+  const activePort=path.join(profile,'DevToolsActivePort');
+  for(let i=0;i<60&&!fs.existsSync(activePort);i++)await new Promise(r=>setTimeout(r,250));
+  const port=fs.readFileSync(activePort,'utf8').split('\n')[0];
+  const targets=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
+  let seq=0;const pending=new Map(),errors=[];
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const item=pending.get(m.id);if(item){pending.delete(m.id);m.error?item.reject(Error(JSON.stringify(m.error))):item.resolve(m.result)}}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text)};
+  const cmd=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(Error('CDP timeout: '+method))}},15000).unref()});
+  const evaluate=async expression=>(await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value;
+  async function waitImages(){let ready=false;for(let i=0;i<80;i++){ready=await evaluate("['before','after'].every(id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.complete&&e.naturalWidth>0})");if(ready)break;await new Promise(r=>setTimeout(r,250))}assert.equal(ready,true,'Both actual Rhino screenshots load')}
+  await cmd('Runtime.enable');await cmd('Page.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:1600,height:1100,deviceScaleFactor:1,mobile:false});
+  await cmd('Page.navigate',{url:base+'/repair?task='+demo.learnId});await waitImages();
+  assert.match(await evaluate("document.getElementById('modelTitle').textContent"),/第一次/);
+  assert.match(await evaluate("document.getElementById('checks').textContent"),/独立验收通过/);
+  assert.match(await evaluate("document.getElementById('metrics').textContent"),/1 → 0/);
+  assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
+  let png=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(new URL('repair-demo/first-ui.png',import.meta.url),Buffer.from(png.data,'base64'));
+  await evaluate("document.getElementById('showSecond').click()");await waitImages();
+  assert.equal(await evaluate("new URLSearchParams(location.search).get('task')"),demo.reuseId);
+  assert.match(await evaluate("document.getElementById('modelTitle').textContent"),/第二次/);
+  const proof=await evaluate("document.getElementById('reuseEvidence').textContent");
+  assert.match(proof,/已核实：复用/);assert.ok(proof.includes(demo.packageHash));assert.ok(proof.includes(demo.repairHash));assert.match(proof,/library/);
+  assert.match(await evaluate("document.getElementById('metrics').textContent"),/1 → 0/);
+  assert.deepEqual(errors,[]);
+  png=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(new URL('repair-demo/reuse-ui.png',import.meta.url),Buffer.from(png.data,'base64'));
+  await cmd('Emulation.setDeviceMetricsOverride',{width:1366,height:900,deviceScaleFactor:1,mobile:false});
+  assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
+  const cap=await(await fetch(base+'/api/repair/state')).json();
+  const code=await(await fetch(base+`/api/repair/capabilities/${demo.packageHash}/repair.py`)).text();assert.match(code,/def repair_step/);
+  console.log('PASS: first/second UI views, before/after actual images, closure checks, library code and exact reuse hashes.');
+  await cmd('Browser.close');
+}finally{if(ws)ws.close();child.kill()}

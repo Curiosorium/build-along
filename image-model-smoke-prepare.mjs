@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {validateModelPlan} from './image-model.mjs';
+import {mousePaths} from './teaching-path-fixtures.mjs';
+import {chooseLearningPath} from './learning-paths.mjs';
+const root=path.dirname(fileURLToPath(import.meta.url)),id='ed000002-0000-4000-8000-000000000002',dir=path.join(root,'repair-demo/image-model-runs',id);fs.mkdirSync(dir,{recursive:true});
+const plan=validateModelPlan({title:'教学机制测试：鼠标概念模型',objectType:'mouse',summary:'本方案为测试夹具，验证从空白文档创建可编辑鼠标部件和逐步截图。',dimensionsMm:{length:120,width:65,height:40},assumptions:['合理默认尺寸，非照片测量值','内部机构与侧键不在本测试范围'],parts:[{name:'主体',role:'body',purpose:'表现拱起外壳'},{name:'左右主按键',role:'buttons',purpose:'表达按键分缝'},{name:'滚轮',role:'wheel',purpose:'表达中央滚轮位置'}],steps:[{title:'外壳',explanation:'形成连续拱起'},{title:'分出按键',explanation:'保留曲面与分缝'},{title:'加入滚轮',explanation:'完成基本部件关系'}],manualChecks:['轮廓与参考的接近程度需人工复核']});
+plan.learningPaths=mousePaths;const selected=chooseLearningPath(validateModelPlan(plan,{requireLearningPaths:true}),'solid-cuts');
+fs.writeFileSync(path.join(dir,'plan.json'),JSON.stringify(selected,null,2));fs.copyFileSync(path.join(root,'image-model-smoke-construction.py'),path.join(dir,'construction.py'));
+fs.writeFileSync(path.join(dir,'runner.py'),'ROOT_DIR='+JSON.stringify(path.join(root,'repair-demo').replaceAll('\\','/'))+'\nJOB_DIR='+JSON.stringify(dir.replaceAll('\\','/'))+'\n'+fs.readFileSync(path.join(root,'repair-demo/runtime/image_model_job.py'),'utf8'));
+console.log(dir);

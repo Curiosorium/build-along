@@ -1,0 +1,56 @@
+[
+  {
+    "id": "mouse",
+    "title": "鼠标形态测试壳",
+    "diagnosis": {
+      "objects": 1,
+      "faces": 1,
+      "valid": true,
+      "closed": false,
+      "nakedEdges": 1,
+      "boundaryLoops": 1,
+      "planarClosedLoops": 1,
+      "allBoundariesPlanar": true,
+      "surfaceArea": 12063.715782784926,
+      "bounds": {
+        "min": [
+          -43.81780460041329,
+          -43.81780460041329,
+          -2.683066707478015e-15
+        ],
+        "max": [
+          43.8178046004133,
+          43.81780460041329,
+          43.81780460041329
+        ]
+      }
+    }
+  },
+  {
+    "id": "device",
+    "title": "圆角设备测试壳",
+    "diagnosis": {
+      "objects": 1,
+      "faces": 2,
+      "valid": true,
+      "closed": false,
+      "nakedEdges": 1,
+      "boundaryLoops": 1,
+      "planarClosedLoops": 1,
+      "allBoundariesPlanar": true,
+      "surfaceArea": 15173.451170011784,
+      "bounds": {
+        "min": [
+          -1.7763568394002505e-14,
+          -3.552713678800501e-15,
+          0.0
+        ],
+        "max": [
+          100.0,
+          65.00000000000001,
+          28.000000000000007
+        ]
+      }
+    }
+  }
+]

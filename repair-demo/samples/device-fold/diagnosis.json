@@ -1,0 +1,23 @@
+{
+  "objects": 1,
+  "faces": 5,
+  "valid": true,
+  "closed": false,
+  "nakedEdges": 6,
+  "boundaryLoops": 1,
+  "planarClosedLoops": 0,
+  "allBoundariesPlanar": false,
+  "surfaceArea": 16544.0,
+  "bounds": {
+    "min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      100.0,
+      65.0,
+      35.0
+    ]
+  }
+}

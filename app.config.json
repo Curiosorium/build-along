@@ -1,0 +1,20 @@
+{
+  "uiPort": 8787,
+  "engineMode": "codex",
+  "codexPath": "",
+  "codexModel": "gpt-6.1-sol",
+  "codexBaseUrl": "https://ai.meowalive.com/v1",
+  "codexApiKeyEnv": "STUDIO_CODEX_API_KEY",
+  "codexApprovalPolicy": "on-request",
+  "codexAutoApproveTools": true,
+  "codexSandbox": "workspace-write",
+  "enginePort": 4098,
+  "openCodeHome": "",
+  "externalEngineUrl": "http://127.0.0.1:4096",
+  "externalEngineUsername": "opencode",
+  "rhinoVersion": 9,
+  "rhinoRouterPath": "",
+  "autoConnectRhino": true,
+  "defaultModel": null,
+  "flowDirectory": "./本地流程"
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>build along · 模型工作区</title><link rel="stylesheet" href="/repair-live.css"></head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16h14V8Zm0 0v5h5M8 13h8M8 17h5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h10v13H3ZM3 10h18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6m8 4v6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h9"/></symbol>
+</defs></svg>
+
+<header class="appbar">
+  <div class="appmark"><svg><use href="#i-cube"/></svg><strong>build along</strong></div>
+  <nav class="workspace-tools" aria-label="工作区功能">
+    <div class="mode-tool"><label class="sr-only" for="taskMode">功能</label><svg aria-hidden="true"><use href="#i-sliders"/></svg><select id="taskMode" class="task-mode"><option value="generate">新建模型</option><option value="repair">修复模型</option></select></div>
+    <span class="toolbar-divider" aria-hidden="true"></span>
+    <div class="directory-tool"><button class="directory-tile" id="flowDirectory" type="button" title="选择流程目录"><svg><use href="#i-folder"/></svg><span>流程目录</span><small id="flowCount">0</small></button></div>
+  </nav>
+  <div class="appbar-actions"><div class="dictionary-tools" role="group" aria-label="字典"><button id="openGlossary" type="button"><svg aria-hidden="true"><use href="#i-file"/></svg><span>术语字典</span></button><button id="openCommands" type="button"><svg aria-hidden="true"><use href="#i-log"/></svg><span>指令字典</span></button></div><span class="toolbar-divider" aria-hidden="true"></span><span id="connection" class="connection" role="status">连接中</span><details class="settings" id="settings"><summary class="icon-button" title="设置" aria-label="设置"><svg><use href="#i-sliders"/></svg></summary><div class="settings-menu"><label for="directoryPath">流程目录</label><input id="directoryPath" type="text" spellcheck="false"><button id="applyDirectory">应用目录</button><label for="model">AI 模型</label><select id="model"><option value="">默认</option></select></div></details></div>
+</header>
+<main class="workspace">
+  <div class="left-workspace">
+    <section class="model-pane" aria-label="当前模型">
+      <div class="pane-heading"><div><svg><use href="#i-cube"/></svg><h1>当前模型</h1><span class="pane-subtitle">MODEL VIEW</span></div><div id="existingModelInput"><label class="file-tile" for="modelFile"><svg><use href="#i-plus"/></svg><span>载入模型</span><input id="modelFile" type="file" accept=".3dm" class="file-input"></label><span id="modelName" class="file-name"></span></div></div>
+  <section class="viewport" aria-label="模型视图"><div class="images" id="images"><div class="image"><img id="before" alt="输入模型" hidden><span id="beforeEmpty" hidden></span></div><div class="image"><img id="after" alt="输出模型" hidden><span id="afterEmpty" hidden></span></div></div><div class="canvas-corner" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 30V8m0 22 21-8m-21 8 12 6"/><circle cx="10" cy="30" r="2"/></svg></div></section>
+  <div class="result-bar"><div id="metrics" class="metrics"></div><div class="exports"><div id="modelDownloads" class="downloads"></div><button id="saveFlow" class="export-flow" hidden><svg><use href="#i-file"/></svg><span>存储</span></button></div></div>
+
+      <div class="viewport-empty" id="viewportEmpty"><svg><use href="#i-cube"/></svg><span>当前模型</span><small>生成或载入模型后在此预览</small></div>
+    </section>
+    <section class="sidebar chat-pane" aria-label="对话">
+      <div class="pane-heading"><div><svg><use href="#i-log"/></svg><h2>对话</h2><span class="pane-subtitle">ASSISTANT</span></div><button id="next" class="icon-button new-task" title="新任务" aria-label="新任务" hidden><svg><use href="#i-plus"/></svg></button></div>
+      <div class="chat-history" id="chatHistory" role="log" aria-label="任务对话" aria-live="polite"><div class="chat-welcome" id="chatWelcome"><span class="assistant-avatar">构</span><div><strong>从一个想法开始</strong><p>描述模型需求，或切换到修复模型。</p></div></div><div id="conversationGoal" class="user-message" hidden></div><details id="logDetails" open><summary>执行反馈</summary><div id="events" class="events"></div></details></div>
+      <div class="chat-composer"><label for="goal" id="goalLabel" class="input-label">学习目标</label><textarea id="goal" spellcheck="false"></textarea>
+  <details class="reference-input"><summary id="referenceSummary">参考图</summary><label class="reference-picker">添加图片<input id="referenceImages" class="file-input" type="file" accept="image/png,image/jpeg" multiple></label><div id="referencePreview" class="reference-preview"></div><label id="referenceHintLabel" for="referenceHint">偏好</label><input id="referenceHint" type="text" maxlength="4000"><div class="reference-actions"><button id="analyzeImages" disabled>归纳</button><button id="reviewImages" hidden>查看</button><button id="clearReferences">清除</button></div><p id="referenceState" role="status"></p><p id="referenceError" role="status"></p></details>
+
+      <div class="input-actions"><span class="composer-hint">需求 · 参考图 · 模型</span><button id="start" class="primary" disabled><span id="startLabel">开始学习</span><svg><use href="#i-arrow"/></svg></button></div></div>
+    </section>
+  </div>
+  <section class="main-area chain-pane" aria-label="生成链">
+    <div class="pane-heading"><div><span class="chain-symbol">⌘</span><h2>生成链</h2><span class="pane-subtitle">GENERATION CHAIN</span></div><span id="chainCount" class="chain-count">等待任务</span></div>
+    <div class="chain-content">
+      <div class="canvas-bar"><div class="execution-status"><span id="status" class="status">就绪</span><span id="current" class="current"></span></div><div id="permissions"></div></div>
+      <div class="task-actions"><button id="recoverModelPlan" type="button" hidden>恢复方案</button><button id="retryModelBuild" type="button" hidden>重试</button><button id="tryAnotherPath" type="button" hidden>选择其他方案</button></div>
+      <section id="generationChain" class="generation-chain" aria-label="生成步骤" hidden></section>
+      <section id="flowGraph" class="flow-panel" aria-label="修复流程" hidden></section>
+  <section id="pathResults" class="path-results" hidden aria-label="路径对比"></section>
+
+      <section class="details-bar"><details id="infoDetails" hidden><summary><svg><use href="#i-file"/></svg>验收与流程详情</summary><div class="inspection"><div id="checks"></div><div id="fileEvidence"></div></div></details></section>
+    </div>
+  </section>
+</main>
+<dialog id="saveDialog"><h2>存储流程</h2><div id="saveVersion"></div><p id="saveDestination"></p><p id="saveSummary"></p><details><summary>改动</summary><div id="saveChanges"></div></details><div class="dialog-actions"><button id="cancelSave">取消</button><button id="approveSave">同意存储</button></div></dialog>
+<dialog id="glossaryDialog" class="glossary-dialog" aria-labelledby="glossaryTitle"><div class="dialog-heading"><h2 id="glossaryTitle">术语词典</h2><button id="closeGlossary" aria-label="关闭词典">关闭</button></div><label for="glossarySearch">查找</label><input id="glossarySearch" type="search"><nav id="glossaryList" aria-label="词条"></nav><article id="termDefinition" data-no-terms></article></dialog>
+<dialog id="imageBriefDialog" class="image-brief-dialog" aria-labelledby="imageBriefTitle"><div class="dialog-heading"><h2 id="imageBriefTitle">图片归纳</h2><button id="closeImageBrief" type="button">关闭</button></div><p id="imageBriefSummary"></p><h3>特征</h3><ul id="imageBriefFeatures"></ul><details class="plan-more"><summary>分析记录</summary><h3>差异</h3><ul id="imageBriefVariations"></ul><h3>检查项</h3><ul id="imageBriefVerification"></ul></details><label for="imageBriefGoal">需求</label><textarea id="imageBriefGoal" maxlength="6000"></textarea><p id="imageBriefError" role="status"></p><div class="dialog-actions"><button id="confirmImageBrief">使用此需求</button></div></dialog>
+<dialog id="modelPlanDialog" class="image-brief-dialog" aria-labelledby="modelPlanTitle"><div class="dialog-heading"><h2 id="modelPlanTitle">建模方案</h2><button id="closeModelPlan" type="button">关闭</button></div><p id="modelPlanSummary"></p><fieldset class="learning-path-fieldset"><legend>建模路径</legend><div id="modelLearningPaths" class="learning-path-options"></div></fieldset><h3>尺寸</h3><div class="plan-dimensions"><label>长度 / 深度 · mm<input id="modelLength" type="number" min="1" max="20000"></label><label>宽度 · mm<input id="modelWidth" type="number" min="1" max="20000"></label><label>高度 · mm<input id="modelHeight" type="number" min="1" max="20000"></label></div><h3>部件</h3><ul id="modelPlanParts"></ul><h3>步骤</h3><ol id="modelPlanSteps"></ol><details class="plan-more"><summary>参数记录</summary><ul id="modelPlanAssumptions"></ul></details><p id="modelPlanError" role="status"></p><div class="dialog-actions"><button id="confirmModelPlan">生成模型</button></div></dialog>
+<dialog id="commandDictionaryDialog" class="command-dictionary-dialog" aria-labelledby="commandDictionaryTitle"><div class="dialog-heading"><h2 id="commandDictionaryTitle">指令词典</h2><button id="closeCommands" type="button">关闭</button></div><label for="commandSearch">查找</label><input id="commandSearch" type="search"><nav id="commandList" aria-label="指令列表"></nav><article id="commandDefinition" data-no-terms></article></dialog>
+<div id="toast" role="status"></div><script type="module" src="/repair-live-app.js"></script>
+</body></html>
